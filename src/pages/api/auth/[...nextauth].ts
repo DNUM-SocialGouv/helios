@@ -41,22 +41,42 @@ export const authOptions: NextAuthOptions = {
 
         //Create the user if it doesn't exist
         if (!utilisateur) {
-          // TODO: Ajouter une institution par défaut si l’utilisateur n’a pas l’information sur son ARS retourné.
-          utilisateur = await utilisateurLoader.createUser(profile.given_name, profile.usual_name, profile.email, profile.organizational_unit || "ARS_04");
+          if(profile.organizational_unit) {
+            // TODO: Attribuer l'utilisateur à l'institution correspondant à son ARS retourné.
+            utilisateur = await utilisateurLoader.createAccount(
+              profile.given_name, 
+              profile.usual_name, 
+              profile.email, 
+              profile.organizational_unit
+            );
+          }else{
+            // Ajouter une institution par défaut si l’utilisateur n’a pas l’information sur son ARS retourné.
+            utilisateur = await utilisateurLoader.createAccount(
+              profile.given_name, 
+              profile.usual_name, 
+              profile.email, 
+              "NOUVEAU"
+            );
+          }
         }
+
         if (!utilisateur) {
-          throw new Error("User creation failed");
+          throw new Error("Failed to create or retrieve user");
         }
 
         return {
-            ...utilisateur,
-            id: utilisateur.code,
-            institution: utilisateur.institution.libelle,
-            institutionId: utilisateur.institution.id,
-            codeRegion: utilisateur.institution.codeGeo,
-            codeProfiles: utilisateur.profils,
-            cgu: utilisateur.cgu,
-        }
+          id: utilisateur.code,
+          email: utilisateur.email,
+          nom: utilisateur.nom,
+          code: utilisateur.code,
+          prenom: utilisateur.prenom,
+          roleId: utilisateur.roleId,
+          institution: utilisateur.institution.libelle,
+          institutionId: utilisateur.institution.id,
+          codeRegion: utilisateur.institution.codeGeo,
+          codeProfiles: utilisateur.profils,
+          cgu: utilisateur.cgu,
+        };
       },
     },
   ],
@@ -67,6 +87,7 @@ export const authOptions: NextAuthOptions = {
         return {
           ...token,
           name: user.nom,
+          email: user.email,
           idUser: user.code,
           firstname: user.prenom,
           role: user.roleId,

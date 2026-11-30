@@ -5,17 +5,19 @@ import "@gouvfr/dsfr/dist/component/table/table.min.css";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { useCallback, useEffect, useState } from "react";
 
+
 import ExportExcel from "./Pagination/ExportExcel/ExportExcel";
 import { InstitutionModel } from "../../../../../database/models/InstitutionModel";
 import { ProfilModel } from "../../../../../database/models/ProfilModel";
 import { RoleModel } from "../../../../../database/models/RoleModel";
-import { ResultatRechercheUtilisateur, RechercheUtilisateur } from "../../../../backend/métier/entities/ResultatRechercheUtilisateur";
+import { ResultatRechercheUtilisateur } from "../../../../backend/métier/entities/ResultatRechercheUtilisateur";
 import { formatDateAndHours } from "../../../utils/dateUtils";
 import { useDependencies } from "../../commun/contexts/useDependencies";
 import AdvancedFilter from "./Pagination/Filter/AdvancedFilter/AdvancedFilter";
 import PaginationBtn from "./Pagination/PaginationBtn/PaginationBtn";
 import TheadTable from "./Pagination/TheadTable/TheadTable";
 import styles from "./UsersListPage.module.css";
+import { UtilisateurModel } from "../../../../../database/models/UtilisateurModel";
 
 function greaterThanNMonths(inputDate: Date, n: number): boolean {
   const NMonthsAgo = new Date();
@@ -53,7 +55,7 @@ export interface iPaginationData {
   setProfileId: (profileId: string) => Promise<URLSearchParams>;
   setRoleId: (roleId: number) => Promise<URLSearchParams>;
   setTotal: (total: number) => void;
-  setUserData: (userData: RechercheUtilisateur[]) => void;
+  setUserData: (userData: UtilisateurModel[]) => void;
   setItemsPerPage: (itemsPerPage: number) => Promise<URLSearchParams>;
   setEtatId: (etatId: string) => Promise<URLSearchParams>;
   getUsersAndRefresh: (params: any, setUserData: any, setPage: any, setLastPage: any, setTotal: any) => Promise<void>;
@@ -109,7 +111,7 @@ const UsersListPage = ({
   sortDirPage,
   institutionSessionCode,
 }: UsersListPageProps) => {
-  const [userData, setUserData] = useState<RechercheUtilisateur[]>(users.data);
+  const [userData, setUserData] = useState<UtilisateurModel[]>(users.data);
   const [total, setTotal] = useState(users.total);
   const [lastPage, setLastPage] = useState(users.lastPage);
 
@@ -305,7 +307,7 @@ const UsersListPage = ({
                   <TheadTable paginationData={paginationData} />
                   <tbody>
                     {userData &&
-                      userData.map((user: RechercheUtilisateur) => {
+                      userData.map((user: UtilisateurModel) => {
                         const roleClass = roleClasses[user.role.id] || "info";
 
                         return (

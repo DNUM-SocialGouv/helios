@@ -112,6 +112,8 @@ import { ModifierLongueurAdresseNumeroVoieEtTelephone1790759482980 } from "./mig
 import { EvolutionReferentielDepartementRegion1790841193934 } from "./migrations/1790841193934-EvolutionReferentielDepartementRegion";
 import { AjoutEnumFichierDateMiseAjourJsonFiness1791466926414 } from "./migrations/1791466926414-AjoutEnumFichierDateMiseAjourJsonFiness";
 import { AjoutCodePostalDansLesEtablissements1791893026128 } from "./migrations/1791893026128-AjoutCodePostalDansLesEtablissements";
+import { AjoutInstitutionNouveau1796036693342 } from "./migrations/1796036693342-AjoutInstitutionNouveau";
+import { SupprimeColonnePasswordDeTableUtilisateur1796047990976 } from "./migrations/1796047990976-SupprimeColonnePasswordDeTableUtilisateur";
 import { updateProfileTable1796422585498 } from "./migrations/1796422585498-updateProfileTable";
 import { AddCreatedByToProfileTable1796792910177 } from "./migrations/1796792910177-AddCreatedByToProfileTable";
 import { ModificationValeurProfil1797341938070 } from "./migrations/1797341938070-modificationValeurProfil";
@@ -425,7 +427,9 @@ const datasource = new DataSource({
     ModifierLongueurAdresseNumeroVoieEtTelephone1790759482980,
     EvolutionReferentielDepartementRegion1790841193934,
     AjoutEnumFichierDateMiseAjourJsonFiness1791466926414,
-    AjoutCodePostalDansLesEtablissements1791893026128
+    AjoutCodePostalDansLesEtablissements1791893026128,
+    AjoutInstitutionNouveau1796036693342,
+    SupprimeColonnePasswordDeTableUtilisateur1796047990976
   ],
   type: "postgres",
   url: environmentVariables.DATABASE_URL,
