@@ -1,4 +1,6 @@
 import { format } from "date-fns";
+import fs from "fs";
+import path from "path";
 import { ArrayContains, DataSource, ILike, IsNull, LessThan, MoreThan, Not } from "typeorm";
 
 import { FavorisModel } from "../../../../../database/models/FavorisModel";
@@ -11,6 +13,7 @@ import { UtilisateurModel } from "../../../../../database/models/UtilisateurMode
 import { ResultatRechercheUtilisateur } from "../../../métier/entities/ResultatRechercheUtilisateur";
 import { Institution } from "../../../métier/entities/Utilisateur/Institution";
 import { UtilisateurLoader } from "../../../métier/gateways/UtilisateurLoader";
+import { sendEmail } from "../../../sendEmail";
 
 export class TypeOrmUtilisateurLoader implements UtilisateurLoader {
   constructor(private readonly orm: Promise<DataSource>) { }
@@ -107,6 +110,41 @@ export class TypeOrmUtilisateurLoader implements UtilisateurLoader {
       await (await this.orm)
         .getRepository(UtilisateurModel)
         .save(account)
+        .then(async() => {
+          if (institution === 'NOUVEAU') {
+            const absolutePath = path.resolve(process.cwd(), "./public/logo-helios.png");
+            const imageContent = fs.readFileSync(absolutePath, "base64");
+            
+            const images = [
+            {
+              contentType: "image/png",
+              filename: "logo-helios",
+              content: imageContent,
+              contentId: "logo",
+            },
+          ];
+          const body = `
+                <img src="cid:logo" alt="helios" height="auto" width="200">
+                <p>Bonjour,</p>
+                <p>Un nouvel utilisateur a été créé pour vous sur l'application Helios.</p>
+                <p>Pensez à lui attribuer les droits nécessaires.</p>`;
+          
+          // Récupérer les admins nationaux (role_id = 1)
+          const nationalAdmins = await (await this.orm)
+            .getRepository(UtilisateurModel)
+            .find({ where: { roleId: "1" } });
+          
+          // Construire la liste des receveurs
+          const receivers = [
+            ...nationalAdmins.map(admin => admin.email),
+            process.env['SUPPORT_EMAIL'] || '',
+          ].filter(email => email); // Filtrer les emails vides
+          
+          if (receivers.length > 0) {
+            await sendEmail(receivers, "[Helios]-Nouvel utilisateur", body, images);
+          }
+          }
+        })
         .catch((error) => {
           // eslint-disable-next-line no-console
           console.log("error", error);

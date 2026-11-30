@@ -1,10 +1,6 @@
-const buildEmailBody = (receiver: string, subject: string, htmlBody: string, imagesArray: any[]) => {
+const buildEmailBody = (receivers: string[], subject: string, htmlBody: string, imagesArray: any[]) => {
     const body = {
-        to: [
-            {
-                address: receiver,
-            }
-        ],
+        to: receivers.map(receiver => ({ address: receiver })),
         msg: {
             from: {
                 personalName: process.env['TIPIMAIL_SENDER_NAME'],
@@ -18,12 +14,12 @@ const buildEmailBody = (receiver: string, subject: string, htmlBody: string, ima
     return JSON.stringify(body);
 }
 
-export const sendEmail = async (receiver: string, subject: string, htmlBody: string, imagesArray: any[]) => await fetch('https://api.tipimail.com/v1/messages/send', {
+export const sendEmail = async (receivers: string[], subject: string, htmlBody: string, imagesArray: any[]) => await fetch('https://api.tipimail.com/v1/messages/send', {
     method: 'POST',
     headers: {
         'Content-Type': 'application/json',
         'X-Tipimail-ApiUser': process.env['TIPIMAIL_APIUSER'] || '',
         'X-Tipimail-ApiKey': process.env['TIPIMAIL_APIKEY'] || ''
     },
-    body: buildEmailBody(receiver, subject, htmlBody, imagesArray),
+    body: buildEmailBody(receivers, subject, htmlBody, imagesArray), 
 });
