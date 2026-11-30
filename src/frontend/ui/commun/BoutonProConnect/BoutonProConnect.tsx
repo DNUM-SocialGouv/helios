@@ -1,6 +1,4 @@
 
-import "@gouvfr/dsfr/dist/component/connect/connect.min.css";
-
 export const BoutonProConnect = ({ handleProconnect }: { handleProconnect: () => void }) => {
   return (
     <div className="fr-connect-group">

@@ -35,6 +35,7 @@ import "@gouvfr/dsfr/dist/component/radio/radio.min.css";
 import "@gouvfr/dsfr/dist/component/notice/notice.min.css";
 import "@gouvfr/dsfr/dist/component/table/table.min.css";
 import "@gouvfr/dsfr/dist/component/segmented/segmented.min.css";
+import "@gouvfr/dsfr/dist/component/connect/connect.min.css";
 import "../frontend/ui/commun/global.css";
 
 import { ComparaisonContextProvider } from "../frontend/ui/commun/contexts/ComparaisonContextProvider";
