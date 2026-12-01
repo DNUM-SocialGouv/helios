@@ -43,9 +43,6 @@ export class UtilisateurModel {
   @Column({ name: "ut_role" })
   public roleId!: string;
 
-  @Column({ name: "ut_password", nullable: true })
-  public password!: string;
-
   @Column("text", { array: true, nullable: true, name: "ut_profiles" })
   public profils: string[] = [];
 
@@ -63,14 +60,6 @@ export class UtilisateurModel {
 
   @Column({ name: "ut_modifie_par", nullable: true })
   public modifiePar!: number;
-
-  @Column({ name: "failed_attempts", type: "integer", default: 0 })
-  public failedAttemps!: number;
-
-  @Column({ name: "lock_until", type: "timestamp", nullable: true })
-  public lockUntil!: Date | null;
-  @Column({ name: "ut_last_pwd_change_date", type: "date" })
-  public lastPwdChangeDate!: string;
 
   @Column({ name: "ut_cgu", type: "boolean", default: false })
   public cgu!: boolean;

@@ -1,4 +1,5 @@
 import { ProfilModel } from "../../../../database/models/ProfilModel";
+import { UtilisateurModel } from "../../../../database/models/UtilisateurModel";
 import { Institution } from "../entities/Utilisateur/Institution";
 import { UtilisateurLoader } from "../gateways/UtilisateurLoader";
 
@@ -22,7 +23,7 @@ export class LoginUseCase {
     return await this.utilisateurLoader.getInstitutions();
   }
 
-  async createAccount(firstName: string, lastName: string, email: string, institution: string): Promise<void> {
+  async createAccount(firstName: string, lastName: string, email: string, institution: string): Promise<UtilisateurModel | null> {
     return this.utilisateurLoader.createAccount(firstName, lastName, email, institution);
   }
 

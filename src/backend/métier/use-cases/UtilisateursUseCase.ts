@@ -1,4 +1,5 @@
-import { RechercheUtilisateur, ResultatRechercheUtilisateur } from "../entities/ResultatRechercheUtilisateur";
+import { UtilisateurModel } from "../../../../database/models/UtilisateurModel";
+import { ResultatRechercheUtilisateur } from "../entities/ResultatRechercheUtilisateur";
 import { UtilisateurLoader } from "../gateways/UtilisateurLoader";
 
 export class UtilisateursUseCase {
@@ -18,7 +19,7 @@ export class UtilisateursUseCase {
     return await this.utilisateurLoader.getUsersListPaginated(key, pdescrtion, institutionId, roleId, profilId, etatId, itemsPerPage, orderBy, sortDir);
   }
 
-  async getUserByCode(code: string): Promise<RechercheUtilisateur | null> {
+  async getUserByCode(code: string): Promise<UtilisateurModel | null> {
     return await this.utilisateurLoader.getUserByCode(code);
   }
 
