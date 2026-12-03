@@ -13,4 +13,7 @@ export class InstitutionModel {
 
   @Column({ name: "inst_libelle" })
   public libelle!: string;
+
+  @Column({ name: "organizational_unit", type: "varchar", nullable: true })
+  public organizationalUnit?: string | null;
 }

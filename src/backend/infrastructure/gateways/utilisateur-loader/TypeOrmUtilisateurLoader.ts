@@ -111,11 +111,10 @@ export class TypeOrmUtilisateurLoader implements UtilisateurLoader {
         .getRepository(UtilisateurModel)
         .save(account)
         .then(async() => {
-          if (institution === 'NOUVEAU') {
-            const absolutePath = path.resolve(process.cwd(), "./public/logo-helios.png");
-            const imageContent = fs.readFileSync(absolutePath, "base64");
+          const absolutePath = path.resolve(process.cwd(), "./public/logo-helios.png");
+          const imageContent = fs.readFileSync(absolutePath, "base64");
             
-            const images = [
+          const images = [
             {
               contentType: "image/png",
               filename: "logo-helios",
@@ -123,11 +122,25 @@ export class TypeOrmUtilisateurLoader implements UtilisateurLoader {
               contentId: "logo",
             },
           ];
-          const body = `
+
+          const date = new Date().toLocaleString('fr-FR', {
+                          day: '2-digit',
+                          month: '2-digit',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        }).replace(',', ' à ').replace(':', 'h');
+
+          if (institution === 'NOUVEAU') {
+
+            const bodyHorsARS = `
                 <img src="cid:logo" alt="helios" height="auto" width="200">
                 <p>Bonjour,</p>
-                <p>Un nouvel utilisateur a été créé pour vous sur l'application Helios.</p>
-                <p>Pensez à lui attribuer les droits nécessaires.</p>`;
+                <p>Un nouvel utilisateur hors ARS vient de se connecter pour la première fois à Helios, le ${date}, via ProConnect</p>
+                <p>Son compte a été automatiquement créé avec l'institution « Nouveau» et le rôle « Utilisateur ».</p>
+                <p><b>Une action de votre part est nécessaire : </b> merci de lui attribuer l'institution et le rôle adaptés depuis la rubrique « Console d'administration ».</p>
+                <p>Bien cordialement,</p>
+                <p>L'équipe Helios.</p>`;
           
           // Récupérer les admins nationaux (role_id = 1)
           const nationalAdmins = await (await this.orm)
@@ -141,8 +154,28 @@ export class TypeOrmUtilisateurLoader implements UtilisateurLoader {
           ].filter(email => email); // Filtrer les emails vides
           
           if (receivers.length > 0) {
-            await sendEmail(receivers, "[Helios]-Nouvel utilisateur", body, images);
+            await sendEmail(receivers, "[Helios]-Un nouvel utilisateur hors ARS", bodyHorsARS, images);
           }
+          } else if (institutionToSave) {
+             const bodyARS = `
+                <img src="cid:logo" alt="helios" height="auto" width="200">
+                <p>Bonjour,</p>
+                <p>Un nouvel utilisateur de votre ARS vient de se connecter pour la première fois à Helios, le ${date}, via ProConnect</p>
+                <p>Son compte a été automatiquement créé avec l'institution « ${institutionToSave.libelle} » et le rôle « Utilisateur ».</p>
+                <p><b>Une action de votre part est nécessaire : </b> merci de lui attribuer l'institution et le rôle adaptés depuis la rubrique « Console d'administration ».</p>
+                <p>Bien cordialement,</p>
+                <p>L'équipe Helios.</p>`;
+
+            // Récupérer les admins régionaux actifs (role_id = 2) de l'institution du nouveau compte
+            const regionalAdmins = await (await this.orm)
+              .getRepository(UtilisateurModel)
+              .find({ where: { roleId: "2", institutionId: institutionToSave.id, actif: true } });
+
+            const receivers = regionalAdmins.map(admin => admin.email).filter(email => email);
+
+            if (receivers.length > 0) {
+              await sendEmail(receivers, "[Helios]-Un Nouvel utilisateur de votre ARS", bodyARS, images);
+            }
           }
         })
         .catch((error) => {

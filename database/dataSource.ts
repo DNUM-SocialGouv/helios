@@ -114,6 +114,7 @@ import { AjoutEnumFichierDateMiseAjourJsonFiness1791466926414 } from "./migratio
 import { AjoutCodePostalDansLesEtablissements1791893026128 } from "./migrations/1791893026128-AjoutCodePostalDansLesEtablissements";
 import { AjoutInstitutionNouveau1796036693342 } from "./migrations/1796036693342-AjoutInstitutionNouveau";
 import { SupprimeColonnePasswordDeTableUtilisateur1796047990976 } from "./migrations/1796047990976-SupprimeColonnePasswordDeTableUtilisateur";
+import { AjoutColonneOrganizationalUnitALaTableInstitution1796119535559 } from "./migrations/1796119535559-AjoutColonneOrganizationalUnitALaTableInstitution";
 import { updateProfileTable1796422585498 } from "./migrations/1796422585498-updateProfileTable";
 import { AddCreatedByToProfileTable1796792910177 } from "./migrations/1796792910177-AddCreatedByToProfileTable";
 import { ModificationValeurProfil1797341938070 } from "./migrations/1797341938070-modificationValeurProfil";
@@ -429,7 +430,8 @@ const datasource = new DataSource({
     AjoutEnumFichierDateMiseAjourJsonFiness1791466926414,
     AjoutCodePostalDansLesEtablissements1791893026128,
     AjoutInstitutionNouveau1796036693342,
-    SupprimeColonnePasswordDeTableUtilisateur1796047990976
+    SupprimeColonnePasswordDeTableUtilisateur1796047990976,
+    AjoutColonneOrganizationalUnitALaTableInstitution1796119535559
   ],
   type: "postgres",
   url: environmentVariables.DATABASE_URL,

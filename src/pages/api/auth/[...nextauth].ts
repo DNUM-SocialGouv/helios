@@ -2,7 +2,7 @@ import NextAuth, { NextAuthOptions } from "next-auth";
 
 import { dependencies } from "../../../backend/infrastructure/dependencies";
 
-const { utilisateurLoader } = dependencies;
+const { utilisateurLoader, institutionLoader } = dependencies;
 
 const proConnectIssuer = process.env["PROCONNECT_ISSUER"];
 export const proConnectWellKnown = process.env["PROCONNECT_WELLKNOWN"] ?? (proConnectIssuer ? `${proConnectIssuer.replace(/\/$/, "")}/.well-known/openid-configuration` : undefined);
@@ -33,6 +33,8 @@ export const authOptions: NextAuthOptions = {
         },
       },
       async profile(profile) {
+        // TODO: à retirer — surcharge temporaire pour tester organizational_unit
+        profile.organizational_unit = "ARS-GE/XXX/CCC";
         if (!profile.email) {
           throw new Error("ProConnect profile has no email");
         }
@@ -41,13 +43,20 @@ export const authOptions: NextAuthOptions = {
 
         //Create the user if it doesn't exist
         if (!utilisateur) {
-          if(profile.organizational_unit) {
-            // TODO: Attribuer l'utilisateur à l'institution correspondant à son ARS retourné.
+          // Vérifier que l'organizational_unit retourné correspond à une institution existante
+          // organizational_unit est au format ARS-XXX/XXX/CCC : seule la partie ARS-XXX identifie l'institution
+          const organisation = (profile.organizational_unit as string | undefined)?.split("/")[0]?.trim();
+          const institution = organisation
+            ? await institutionLoader.getInstitutionByOrganizationalUnit(organisation)
+            : null;
+
+          if (institution) {
+            // Attribuer l'utilisateur à l'institution correspondant à son ARS retourné.
             utilisateur = await utilisateurLoader.createAccount(
               profile.given_name, 
               profile.usual_name, 
               profile.email, 
-              profile.organizational_unit
+              institution.code
             );
           }else{
             // Ajouter une institution par défaut si l’utilisateur n’a pas l’information sur son ARS retourné.
@@ -81,6 +90,13 @@ export const authOptions: NextAuthOptions = {
     },
   ],
   secret: process.env["NEXTAUTH_SECRET"],
+  events: {
+    async signIn({ user }) {
+      if (user.email) {
+        await utilisateurLoader.updateLastConnectionDate(user.email);
+      }
+    },
+  },
   callbacks: {
     async jwt({ token, user, account, trigger, session }) {
       if (account && user) {
