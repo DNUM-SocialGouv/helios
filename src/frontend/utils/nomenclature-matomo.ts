@@ -55,6 +55,20 @@ export const RECHERCHE_SIMPLE = {category: 'recherche', action: 'simple'};
 // Connexion
 export const CONNEXION = {category: 'session', action: 'connexion'};
 
+const CONNEXION_EN_COURS_KEY = "helios_connexion_en_cours";
+
+// La connexion ProConnect redirige hors de l'application : on mémorise la tentative pour envoyer l'événement au retour
+export function marquerConnexionEnCours() {
+  sessionStorage.setItem(CONNEXION_EN_COURS_KEY, "true");
+}
+
+export function envoyerEvenementConnexionSiNecessaire() {
+  if (sessionStorage.getItem(CONNEXION_EN_COURS_KEY)) {
+    sessionStorage.removeItem(CONNEXION_EN_COURS_KEY);
+    sendEvent(CONNEXION);
+  }
+}
+
 /** Recheche avancée */
 export const RECHERCHE_REINITIALISER = {category: 'recherche', action: 'reinitialiser'};
 export const RECHERCHE_AVANCEE = {category: 'recherche', action: 'avancee'};

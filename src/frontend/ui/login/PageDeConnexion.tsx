@@ -2,6 +2,7 @@ import Head from "next/head";
 import { signIn } from "next-auth/react";
 import "@gouvfr/dsfr/dist/component/card/card.min.css";
 
+import { marquerConnexionEnCours } from "../../utils/nomenclature-matomo";
 import { BoutonProConnect } from "../commun/BoutonProConnect/BoutonProConnect";
 import { useDependencies } from "../commun/contexts/useDependencies";
 
@@ -9,6 +10,7 @@ export const PageDeConnexion = () => {
   const { wording } = useDependencies();
 
   const handleProconnect = () => {
+   marquerConnexionEnCours();
    signIn("proconnect", { redirect: true, callbackUrl: "/" });
   };
 

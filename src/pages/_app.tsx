@@ -46,7 +46,7 @@ import { UserContextProvider } from "../frontend/ui/commun/contexts/userContextP
 import { Footer } from "../frontend/ui/commun/Footer/Footer";
 import { Header } from "../frontend/ui/commun/Header/Header";
 import { ANALYTICS_CONSENT_CHANGED_EVENT, hasAnalyticsConsent } from "../frontend/utils/analyticsConsent";
-import { matomoUserRole } from "../frontend/utils/nomenclature-matomo";
+import { envoyerEvenementConnexionSiNecessaire, matomoUserRole } from "../frontend/utils/nomenclature-matomo";
 import { resizeChartOnPrint } from "../plugins/resizeChartAtPrint";
 
 const EXCLUDED_MATOMO_URL_PATTERNS = [/^\/creation-mot-passe/, /^\/reinitialisation-mot-passe/];
@@ -86,6 +86,7 @@ function MatomoTracker({ analyticsConsent, children }: PropsWithChildren<{ analy
 
     trackPagesRouter({ ...(MATOMO_PROXY_PATH ? {} : { url: MATOMO_URL }), excludeUrlsPatterns: EXCLUDED_MATOMO_URL_PATTERNS, siteId: MATOMO_SITE_ID });
     matomoInitialise.current = true;
+    envoyerEvenementConnexionSiNecessaire();
   }, [MATOMO_PROXY_PATH, MATOMO_SITE_ID, MATOMO_URL, analyticsConsent, isAnalyticsEnabled, session?.user?.role, status]);
 
   return <>{children}</>;
