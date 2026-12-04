@@ -3,11 +3,20 @@ import { fakeLogger } from "../../../testHelper";
 
 describe("Gestion des variables d’environnement", () => {
   it("retourne la valeur de DATABASE_URL du .env", () => {
-    // WHEN
-    const nodeEnvironmentVariables = new NodeEnvironmentVariables(fakeLogger);
+    // GIVEN
+    // La CI peut surcharger DATABASE_URL, on fixe donc la valeur pour ce test
+    const envDbUrl = process.env["DATABASE_URL"];
+    process.env["DATABASE_URL"] = "postgres://helios:h3li0s@localhost:5433/helios";
 
-    // THEN
-    expect(nodeEnvironmentVariables.DATABASE_URL).toBe("postgres://helios:h3li0s@localhost:5433/helios");
+    try {
+      // WHEN
+      const nodeEnvironmentVariables = new NodeEnvironmentVariables(fakeLogger);
+
+      // THEN
+      expect(nodeEnvironmentVariables.DATABASE_URL).toBe("postgres://helios:h3li0s@localhost:5433/helios");
+    } finally {
+      process.env["DATABASE_URL"] = envDbUrl;
+    }
   });
 
   it("retourne la valeur de NEXTAUTH_URL du .env", () => {

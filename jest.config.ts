@@ -16,7 +16,7 @@ const customJestConfig: Config = {
     "!src/**/test-factories/**",
   ],
   coverageDirectory: "<rootDir>/coverage",
-  coverageReporters: ["cobertura"],
+  coverageReporters: ["cobertura", "text-summary"],
   fakeTimers: { now: 1664703388050 }, // 2022-01-01T23:00:00.135Z
   moduleFileExtensions: ["ts", "tsx", "js"],
   resetMocks: true,

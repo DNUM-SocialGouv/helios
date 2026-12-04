@@ -7,6 +7,7 @@ import { updateUserEndpoint } from "../../../backend/infrastructure/controllers/
 import { Dependencies } from "../../../backend/infrastructure/dependencies";
 import { checkAdminRole } from "../../../checkAdminMiddleware";
 import { Role, RoleLabel } from "../../../commons/Role";
+import { requireCsrf } from "../../../lib/require-csrf";
 
 jest.mock("next-auth", (): { getServerSession: typeof getServerSession } => ({ getServerSession: jest.fn(), }));
 jest.mock("../../../backend/infrastructure/controllers/getUserByCodeEndpoint");
@@ -20,12 +21,14 @@ jest.mock("../../../backend/infrastructure/dependencies", (): { dependencies: De
   } as unknown as Dependencies,
 }));
 jest.mock("../../../checkAdminMiddleware");
+jest.mock("../../../lib/require-csrf");
 jest.mock("../auth/[...nextauth]", (): { authOptions: NextAuthOptions } => ({ authOptions: {} as NextAuthOptions, }));
 
 const mockGetServerSession = jest.mocked(getServerSession);
 const mockGetUserByCodeEndpoint = jest.mocked(getUserByCodeEndpoint);
 const mockUpdateUserEndpoint = jest.mocked(updateUserEndpoint);
 const mockCheckAdminRole = jest.mocked(checkAdminRole);
+const mockRequireCsrf = jest.mocked(requireCsrf);
 
 function createMockRequest(body: Record<string, unknown>): NextApiRequest {
   return {
@@ -64,6 +67,7 @@ describe("PUT /api/utilisateurs/update - privilege escalation prevention", () =>
     mockCheckAdminRole.mockResolvedValue(true);
     mockGetUserByCodeEndpoint.mockResolvedValue(existingRegularUser as any);
     mockUpdateUserEndpoint.mockResolvedValue(undefined);
+    mockRequireCsrf.mockReturnValue(true);
   });
 
   describe("ADMIN_REG role assignment restrictions", () => {

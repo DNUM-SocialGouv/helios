@@ -4983,6 +4983,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"codeclimate-types@npm:^0.3.0":
+  version: 0.3.1
+  resolution: "codeclimate-types@npm:0.3.1"
+  checksum: 10/abadc51fffc21c50546eafbe81eb046dd805138ff0c108fc6025e2980fdd15ab57ef2628cbf3cc39e011bd36c7c969d0b419e5ed95d8988c587896327ccfcce4
+  languageName: node
+  linkType: hard
+
 "collect-v8-coverage@npm:^1.0.2":
   version: 1.0.3
   resolution: "collect-v8-coverage@npm:1.0.3"
@@ -5869,6 +5876,29 @@ __metadata:
   bin:
     eslint-config-prettier: bin/cli.js
   checksum: 10/03f8e6ea1a6a9b8f9eeaf7c8c52a96499ec4b275b9ded33331a6cc738ed1d56de734097dbd0091f136f0e84bc197388bd8ec22a52a4658105883f8c8b7d8921a
+  languageName: node
+  linkType: hard
+
+"eslint-formatter-codeclimate@npm:^2.0.0":
+  version: 2.0.1
+  resolution: "eslint-formatter-codeclimate@npm:2.0.1"
+  dependencies:
+    codeclimate-types: "npm:^0.3.0"
+  peerDependencies:
+    eslint: ">=9"
+  checksum: 10/8965f14c2fd8a99d825ebfd64b74c9a6fd40b2e5a1d0eb688159d2dcdc9d5ff01419557a3352b59364391fb63780c04dbd945238f1f24552738e0b9cf30680f1
+  languageName: node
+  linkType: hard
+
+"eslint-formatter-gitlab@npm:^7.2.0":
+  version: 7.2.0
+  resolution: "eslint-formatter-gitlab@npm:7.2.0"
+  dependencies:
+    eslint-formatter-codeclimate: "npm:^2.0.0"
+    yaml: "npm:^2.0.0"
+  peerDependencies:
+    eslint: ">=9"
+  checksum: 10/8345d6327175e18dacec2d69fe96cacb73aa1862ee6fe7ae75e9e685932505aedaa9edb3fb66486b24e7208f45421a5cdf3a27f5eaa946b6ef9d3306aedc255c
   languageName: node
   linkType: hard
 
@@ -6906,6 +6936,7 @@ __metadata:
     eslint: "npm:^9.39.4"
     eslint-config-next: "npm:16.2.4"
     eslint-config-prettier: "npm:^10.1.8"
+    eslint-formatter-gitlab: "npm:^7.2.0"
     eslint-plugin-jest: "npm:^29.15.2"
     eslint-plugin-jest-formatting: "npm:^3.1.0"
     eslint-plugin-react: "npm:^7.37.5"
@@ -11891,6 +11922,15 @@ __metadata:
   version: 5.0.0
   resolution: "yallist@npm:5.0.0"
   checksum: 10/1884d272d485845ad04759a255c71775db0fac56308764b4c77ea56a20d56679fad340213054c8c9c9c26fcfd4c4b2a90df993b7e0aaf3cdb73c618d1d1a802a
+  languageName: node
+  linkType: hard
+
+"yaml@npm:^2.0.0":
+  version: 2.9.1
+  resolution: "yaml@npm:2.9.1"
+  bin:
+    yaml: bin.mjs
+  checksum: 10/123c5e56a26f4962d3d5954971b2071a533d17041e00ae9ff6a5e634aed2503639bbdeea143b1610eac29613aad95a3a1d10f5fbda87b92203c039ce63934295
   languageName: node
   linkType: hard
 

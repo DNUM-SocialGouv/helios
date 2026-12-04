@@ -28,7 +28,7 @@ import { EnvironmentVariables } from "./métier/gateways/EnvironmentVariables";
 import { Logger } from "./métier/gateways/Logger";
 
 const environmentVariables: EnvironmentVariables = {
-  DATABASE_URL: "postgres://helios:h3li0s@localhost:5433/helios",
+  DATABASE_URL: process.env["DATABASE_URL"] ?? "postgres://helios:h3li0s@localhost:5433/helios",
   NEXTAUTH_SECRET: "random-text",
   NEXTAUTH_URL: "http://fake-url-helios.com",
   ORM_DEBUG: "true",

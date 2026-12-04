@@ -1,0 +1,144 @@
+.default-node:
+  image: node:22.23-alpine
+  variables:
+    YARN_CACHE_FOLDER: ".yarn-cache"
+    YARN_HTTP_PROXY: $HTTP_PROXY # Must be set or yarn can ignore the proxy
+    YARN_HTTPS_PROXY: $HTTPS_PROXY # Must be set or yarn can ignore the proxy
+    YARN_NETWORK_CONCURRENCY: "2" # Limit concurrent network requests
+    YARN_TASK_POOL_MODE: "async" # Avoid spawning worker threads for heavy tasks (decompression), which OOM-killed the job on this memory-constrained runner
+  cache:  # Cache modules in between jobs
+    key:
+      files:
+        - yarn.lock
+    paths:
+      - .yarn-cache
+  before_script:
+    - if [ -n "${NODE_USE_ENV_PROXY:-}" ]; then echo NODE_USE_ENV_PROXY set; else echo NODE_USE_ENV_PROXY not set; fi
+    - if [ -n "${HTTP_PROXY:-}" ]; then echo HTTP_PROXY set ; else echo HTTP_PROXY not set; fi
+    - if [ -n "${http_proxy:-}" ]; then echo http_proxy set ; else echo http_proxy not set; fi
+    - if [ -n "${HTTPS_PROXY:-}" ]; then echo HTTPS_PROXY set ; else echo HTTPS_PROXY not set; fi
+    - if [ -n "${https_proxy:-}" ]; then echo https_proxy set ; else echo https_proxy not set; fi
+    - corepack enable
+    - NODE_USE_ENV_PROXY=1 yarn --version # This command do the yarn download and need the proxy var
+    - yarn install --immutable
+
+.default-python:
+  image: python:3.11-slim
+  cache:  # Cache modules in between jobs
+    paths:
+      - .cache/pip
+  before_script:
+    - if [ -n "${HTTP_PROXY:-}" ]; then echo HTTP_PROXY set; else echo HTTP_PROXY not set; fi
+    - if [ -n "${HTTPS_PROXY:-}" ]; then echo HTTPS_PROXY set; else echo HTTPS_PROXY not set; fi
+    - apt update
+    - apt-get install -y --no-install-recommends libbz2-dev libsqlite3-dev libpq-dev build-essential gpg curl
+    - python -V
+    - pip install -U pipenv
+    - pipenv install --dev
+
+variables:
+  CI: true # Needed to avoid the post_build script
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  POSTGRES_DB: helios # Param for the postgres test service
+  POSTGRES_USER: helios
+  POSTGRES_PASSWORD: h3li0s
+  POSTGRES_HOST_AUTH_METHOD: trust
+  DATABASE_URL: postgres://helios:h3li0s@postgres:5432/helios # DB url for typescript
+  PIPENV_DONT_LOAD_ENV: "1" # Don’t let pipenv load the .env file to avoid rewriting the db url
+  SCALINGO_POSTGRESQL_ALCHEMY_URL: postgresql://helios:h3li0s@postgres:5432/helios # DB url for python
+
+
+stages:
+  - lint
+  - typecheck
+  - prepare-db-migration
+  - test
+  - build
+
+lint-node:
+  stage: lint
+  extends: .default-node
+  script:
+    - yarn lint:typescript --format gitlab
+  artifacts:
+    reports:
+      codequality: gl-codequality.json
+
+lint-python:
+  stage: lint
+  extends: .default-python
+  script:
+    - pipenv run lint
+  artifacts:
+    reports:
+      codequality: gl-codequality.json
+
+typecheck-node:
+  stage: typecheck
+  extends: .default-node
+  script:
+    - yarn typecheck:typescript
+
+typecheck-python:
+  stage: typecheck
+  extends: .default-python
+  script:
+    - pipenv run typecheck
+
+prepare-db-migration:
+  stage: prepare-db-migration
+  extends: .default-node
+  script:
+    - yarn bundle:migrations
+  cache:
+    paths:
+      - dist/migrate.bundle.js
+
+test-node:
+  stage: test
+  extends: .default-node
+  services:
+    - postgres:18-alpine # Vide pour le moment fail attendu
+  script:
+    - yarn migrations:up:bundle
+    - ./node_modules/.bin/jest --runInBand --coverage
+  coverage: '/^Statements\s*:\s*([^%]+)/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/cobertura-coverage.xml
+
+test-python:
+  extends: .default-python
+  stage: test
+  services:
+    - postgres:18-alpine
+  cache:
+    key:
+      files:
+        - yarn.lock
+    paths:
+      - dist/migrate.bundle.js
+  script:
+    - curl -fsSL https://deb.nodesource.com/setup_22.x | bash - # Add the nodesource repo to get node 22
+    - apt-get install -y nodejs
+    - node -v
+    - node dist/migrate.bundle.js up
+    - pipenv run test_coverage
+    - pipenv run coverage report
+  coverage: '/^TOTAL\s*\d*\s*\d*\s*(\d+)%/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+
+build-node:
+  stage: build
+  extends: .default-node
+  tags:
+    - socialgouv-linux-small-amd64
+  script:
+    - yarn build
+

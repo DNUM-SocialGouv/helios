@@ -1,5 +1,6 @@
 from unittest.mock import MagicMock
 
+import os
 import pandas as pd
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
@@ -44,7 +45,7 @@ from datacrawler.transform.équivalences_finess_helios import (
     index_des_équipements_matériels_lourds,
 )
 
-base_de_données_test = create_engine("postgresql://helios:h3li0s@localhost:5433/helios")
+base_de_données_test = create_engine(os.environ.get("SCALINGO_POSTGRESQL_ALCHEMY_URL", "postgresql://helios:h3li0s@localhost:5433/helios"))
 mocked_logger = MagicMock()
 NUMÉRO_FINESS_ENTITÉ_JURIDIQUE = "010008407"
 NUMÉRO_FINESS_ENTITÉ_JURIDIQUE_2 = "020000873"
